@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PORTFOLIO GAME V1</title>
+<meta name="claude:search" content="A 3D racing game in the browser set in a moonlit, minimal diorama with bridges, an underground cave with a domed cavern and a café on top, an off-road harbor with steamboats and three towers, a football stadium with a car-soccer match against a rival car, and a map with fast travel: a black supercar with glowing light-blue stripes races a red-striped AI car on a dark causeway over navy water, with LED-lit curbs, foam and small islands linked by winding roads. Driving off the road turns the car into a speedboat, and sailing to the edge of the map turns it into a fighter jet that flies into a starry nebula. Isometric portfolio-style world; also a light-trail racer and transforming-vehicle sketch.">
+<style>
+
+:root{--red:#ff1e3c;--red2:#ff5468;--cy:#5ef2ff;--ink:#ecebf3;--dim:#8f8d9e;--bg:#030306;color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:500 16px/1.4 PGText,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font-family:inherit}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#fade{position:fixed;inset:0;background:#000;z-index:30;transition:opacity 1.6s ease;pointer-events:none}
+#cine{position:fixed;left:0;right:0;top:21%;text-align:center;pointer-events:none;z-index:9;font:600 clamp(22px,4.2vw,56px)/1.2 PGDisplay,sans-serif;letter-spacing:.05em;color:#f2f5fb;text-shadow:0 0 24px rgba(150,180,255,.32);padding:0 20px;transition:opacity 1.6s ease,transform 1.6s ease}
+#cine .w{display:inline-block;white-space:nowrap}
+#cine .ch{display:inline-block;opacity:0;transform:translateY(12px);filter:blur(5px)}
+#cine.on .ch{animation:cin 1.3s cubic-bezier(.22,.7,.2,1) forwards}
+@keyframes cin{to{opacity:1;transform:none;filter:blur(0)}}
+#cine .em{color:#ff5a6e;text-shadow:0 0 20px rgba(255,70,95,.4)}
+#cine.out{opacity:0;transform:translateY(-12px)}
+#cine .ln{display:block;height:1px;margin:20px auto 0;background:linear-gradient(90deg,transparent,rgba(230,238,255,.7),transparent);width:0;transition:width 2.2s cubic-bezier(.22,.7,.2,1) .4s}
+#cine.on .ln{width:min(560px,64vw)}
+@media (prefers-reduced-motion:reduce){#cine .ch{opacity:1;transform:none;filter:none}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
+#mapbtn{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:66px;height:66px;border-radius:50%;z-index:12;cursor:pointer;opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,1.4,.4,1);touch-action:none}
+#mapbtn.on{opacity:1;transform:none;pointer-events:auto}
+#mapbtn canvas{width:100%;height:100%;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(210,225,255,.38),0 0 22px rgba(76,201,255,.18),0 8px 24px rgba(0,0,0,.5);background:#07101f}
+#mapbtn::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(159,233,255,.0);transition:border-color .25s,inset .25s}
+#mapbtn:hover::after{border-color:rgba(159,233,255,.55);inset:-7px}
+#mapbtn span{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font:700 9px/1 PGDisplay,sans-serif;letter-spacing:.22em;color:rgba(225,236,255,.8);white-space:nowrap;text-shadow:0 1px 4px #000}
+#mapbtn kbd{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:5px;background:rgba(10,16,28,.92);border:1px solid rgba(210,225,255,.45);font:700 10px/16px PGDisplay,sans-serif;color:#e9f1ff;text-align:center}
+#mapbtn.touch kbd{display:none}
+#map{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(6,14,30,.72),rgba(2,4,10,.9));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .35s ease;touch-action:none}
+#map.on{opacity:1;pointer-events:auto}
+#mapc{border-radius:50%;transform:scale(.94);transition:transform .45s cubic-bezier(.2,1.2,.4,1);box-shadow:0 0 0 1px rgba(160,195,245,.25),0 30px 80px rgba(0,0,0,.6)}
+#map.on #mapc{transform:none}
+#maphead{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));font:900 22px/1 PGDisplay,sans-serif;letter-spacing:.32em;color:#eef3ff}
+#maphead small{display:block;margin-top:8px;font:600 13px/1.2 PGText,sans-serif;letter-spacing:.18em;color:rgba(190,210,240,.7)}
+#maphint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font:700 11px/1.4 PGDisplay,sans-serif;letter-spacing:.2em;color:rgba(205,222,250,.75);padding:0 16px}
+#mapclose{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid rgba(210,225,255,.4);background:rgba(10,16,28,.7);color:#eef3ff;font:400 26px/40px system-ui,sans-serif;cursor:pointer}
+#mapclose:hover{background:rgba(40,60,90,.8)}
+#prompt{position:fixed;left:0;top:0;z-index:11;padding:12px 20px 11px;border-radius:12px;background:rgba(6,10,18,.62);border:1px solid rgba(255,255,255,.55);box-shadow:0 0 28px rgba(255,255,255,.18),inset 0 0 18px rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-align:center;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s ease;cursor:pointer;will-change:transform;white-space:nowrap}
+#prompt.on{opacity:1;pointer-events:auto;animation:pglow 1.6s ease-in-out infinite}
+#prompt b{display:block;font:900 15px/1.2 PGDisplay,sans-serif;letter-spacing:.14em}
+#prompt small{display:block;margin-top:5px;font:600 12px/1 PGText,sans-serif;letter-spacing:.2em;color:rgba(220,230,245,.75)}
+#prompt kbd{display:inline-block;min-width:24px;padding:2px 6px;margin:0 3px;border-radius:6px;background:#fff;color:#05070c;font:900 14px/1.2 PGDisplay,sans-serif;box-shadow:0 0 14px rgba(255,255,255,.8)}
+#err{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;max-width:min(560px,90vw);padding:22px 26px;border:1px solid rgba(255,120,140,.5);border-radius:14px;background:rgba(10,12,20,.94);color:#eef2fb;font:500 15px/1.5 PGText,system-ui,sans-serif;letter-spacing:.04em;text-align:center;white-space:pre-wrap}
+#err b{display:block;margin-bottom:8px;font:900 16px/1.2 PGDisplay,system-ui,sans-serif;letter-spacing:.16em;color:#ff7c90}
+@keyframes pglow{50%{box-shadow:0 0 40px rgba(255,255,255,.34),inset 0 0 22px rgba(255,255,255,.1)}}
+</style>
+<canvas id="c" tabindex="0" aria-label="PORTFOLIO GAME V1, a 3D racing game. Drive with W A S D."></canvas>
+<div id="cine"></div>
+<div id="flash"></div>
+<div id="mapbtn" role="button" aria-label="Open map"><canvas width="132" height="132"></canvas><span>MAP</span><kbd>M</kbd></div>
+<div id="map" aria-hidden="true"><div id="maphead">MAP<small>PORTFOLIO GAME V1 · WORLD</small></div><canvas id="mapc"></canvas><div id="maphint"></div><button id="mapclose" aria-label="Close map">×</button></div>
+<div id="prompt"></div>
+<div id="fade"></div>
+
+<div id="err" hidden></div>
+<script>
+/* PG Display / PG Text typeface (original, made for this game) — loaded from bytes so no network or policy can block it */
+const PG_FONTS = /*FONTS*/[];
+for (const [fam, w, b64] of PG_FONTS) { try { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const ff = new FontFace(fam, bin, { weight: w, style: 'normal', display: 'block' }); document.fonts.add(ff); ff.load().catch(() => {}); } catch (e) {} }
+/* never leave a silent black screen: show what went wrong */
+window.pgFail = (why) => { const el = document.getElementById('err'); if (!el || !el.hidden) return; el.hidden = false; el.innerHTML = '<b>PORTFOLIO GAME V1 COULD NOT START</b>'; el.appendChild(document.createTextNode(String(why || 'Unknown error').slice(0, 400) + '\n\nTry reloading the page.')); const f = document.getElementById('fade'); if (f) f.style.opacity = '0'; };
+addEventListener('error', e => { if (!window.pgReady) pgFail(e.message || (e.error && e.error.message)); });
+addEventListener('unhandledrejection', e => { if (!window.pgReady) pgFail(e.reason && (e.reason.message || e.reason)); });
+setTimeout(() => { if (!window.pgReady) pgFail('Loading is taking too long (no response after 45 s). Your browser may have 3D graphics (WebGL) turned off.'); }, 45000);
+</script>
+<script type="module">
+/*GAME_JS*/
+</script>
+</body>
+</html>

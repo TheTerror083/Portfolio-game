@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-game-v1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PORTFOLIO GAME V1 \u2014 a 3D browser racing game where the car becomes a boat in the water and a jet at the edge of the world.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "fonts": "python3 tools/font/pgfont.py && node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.170.0"
+  }
+}
